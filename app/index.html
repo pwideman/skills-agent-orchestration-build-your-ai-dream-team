@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="dashboard">
+    <header class="dashboard-header">
+      <h1>Project Pulse</h1>
+      <p>Active projects at a glance: who owns each one, its status, recent activity and priority.</p>
+      <p class="dashboard-summary" id="dashboard-summary"></p>
+    </header>
+
+    <section class="project-grid" aria-live="polite" aria-label="Projects" id="project-grid"></section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var DATA_URL = "project-data.json";
+      var MISSING_VALUE = "—";
+      var KNOWN_STATUSES = ["On track", "At risk", "Blocked", "Done"];
+      var KNOWN_PRIORITIES = ["High", "Medium", "Low"];
+
+      var grid = document.getElementById("project-grid");
+      var summary = document.getElementById("dashboard-summary");
+
+      function toSlug(value) {
+        return String(value).trim().toLowerCase().replace(/\s+/g, "-");
+      }
+
+      function displayValue(value) {
+        if (value === undefined || value === null) {
+          return MISSING_VALUE;
+        }
+        var text = String(value).trim();
+        return text === "" ? MISSING_VALUE : text;
+      }
+
+      // Returns "base base--slug" for known values, otherwise just "base".
+      function modifierClass(base, modifierPrefix, value, knownValues) {
+        var isKnown = typeof value === "string" && knownValues.indexOf(value.trim()) !== -1;
+        return isKnown ? base + " " + modifierPrefix + toSlug(value) : base;
+      }
+
+      function createElement(tagName, className, text) {
+        var element = document.createElement(tagName);
+        if (className) {
+          element.className = className;
+        }
+        if (text !== undefined) {
+          element.textContent = text;
+        }
+        return element;
+      }
+
+      function showMessage(kind, text) {
+        grid.replaceChildren(createElement("p", "message message--" + kind, text));
+      }
+
+      function renderProjectCard(project) {
+        var card = createElement("article", "project-card");
+
+        card.appendChild(createElement("h2", "project-card__title", displayValue(project.name)));
+
+        var meta = createElement("div", "project-card__meta");
+        var statusBadge = createElement(
+          "span",
+          modifierClass("status-badge", "status--", project.status, KNOWN_STATUSES),
+          displayValue(project.status)
+        );
+        var priorityLabel = createElement(
+          "span",
+          modifierClass("priority", "priority--", project.priority, KNOWN_PRIORITIES),
+          "Priority: " + displayValue(project.priority)
+        );
+        meta.appendChild(statusBadge);
+        meta.appendChild(priorityLabel);
+        card.appendChild(meta);
+
+        if (project.summary) {
+          card.appendChild(createElement("p", "project-card__summary", displayValue(project.summary)));
+        }
+
+        card.appendChild(
+          createElement("p", "project-card__activity", "Recent activity: " + displayValue(project.recentActivity))
+        );
+        card.appendChild(
+          createElement("p", "project-card__owner", "Owner: " + displayValue(project.owner))
+        );
+
+        return card;
+      }
+
+      function renderSummary(projects) {
+        var counts = {};
+        projects.forEach(function (project) {
+          var status = displayValue(project && project.status);
+          counts[status] = (counts[status] || 0) + 1;
+        });
+        var parts = Object.keys(counts).map(function (status) {
+          return counts[status] + " " + status;
+        });
+        summary.textContent = projects.length + " projects: " + parts.join(", ");
+      }
+
+      function renderProjects(data) {
+        var projects = data && Array.isArray(data.projects) ? data.projects : [];
+        if (projects.length === 0) {
+          summary.textContent = "";
+          showMessage("empty", "No projects to show yet. Add projects to project-data.json.");
+          return;
+        }
+        var fragment = document.createDocumentFragment();
+        projects.forEach(function (project) {
+          fragment.appendChild(renderProjectCard(project || {}));
+        });
+        grid.replaceChildren(fragment);
+        renderSummary(projects);
+      }
+
+      fetch(DATA_URL)
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error("Request for " + DATA_URL + " failed with HTTP " + response.status);
+          }
+          return response.json();
+        })
+        .then(renderProjects)
+        .catch(function (error) {
+          console.error("Project Pulse could not load project data:", error);
+          summary.textContent = "";
+          showMessage("error", "Could not load project data. Please check project-data.json and reload the page.");
+        });
+    })();
+  </script>
+</body>
+</html>

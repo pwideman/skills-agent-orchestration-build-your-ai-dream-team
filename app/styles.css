@@ -1,0 +1,489 @@
+/* ==========================================================================
+   Project Pulse – dashboard styles
+   Owner: Designer. Shared class contract: see docs/project-pulse-plan.md.
+   Hierarchy on cards: name → status → priority → activity → owner.
+   All text/background pairs below are chosen to meet WCAG AA (≥ 4.5:1).
+   ========================================================================== */
+
+/* ---------- Design tokens ---------- */
+:root {
+  /* Neutrals */
+  --color-bg: #f4f6fb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-text: #0f172a;          /* 17.8:1 on white */
+  --color-text-muted: #475569;    /* 7.6:1 on white */
+
+  /* Brand */
+  --color-brand: #4338ca;         /* 7.9:1 with white */
+  --color-brand-dark: #312e81;
+  --color-brand-text: #ffffff;
+  --color-focus: #2563eb;
+
+  /* Status (text on tinted background, all ≥ 6:1) */
+  --status-on-track-bg: #dcfce7;
+  --status-on-track-fg: #166534;
+  --status-at-risk-bg: #fef3c7;
+  --status-at-risk-fg: #92400e;
+  --status-blocked-bg: #fee2e2;
+  --status-blocked-fg: #991b1b;
+  --status-done-bg: #e0e7ff;
+  --status-done-fg: #3730a3;
+  --status-default-bg: #f1f5f9;
+  --status-default-fg: #334155;
+
+  /* Priority */
+  --priority-high-fg: #b91c1c;    /* 6.5:1 on white */
+  --priority-medium-fg: #a16207;  /* 4.9:1 on white */
+  --priority-low-fg: #15803d;     /* 5.0:1 on white */
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.1875rem;
+  --font-size-xl: clamp(1.75rem, 1.2rem + 2.2vw, 2.5rem);
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Shape & depth */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 10px 20px -6px rgba(15, 23, 42, 0.12);
+  --shadow-lg: 0 12px 28px -8px rgba(49, 46, 129, 0.35);
+
+  --transition: 160ms ease;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-md);
+  line-height: 1.55;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  background-image: radial-gradient(
+    circle at 100% 0%,
+    rgba(67, 56, 202, 0.07),
+    transparent 40%
+  );
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--color-brand);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--color-brand-dark);
+}
+
+/* Visible, consistent keyboard focus everywhere */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Dashboard layout ---------- */
+.dashboard {
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Header: a branded banner so the first view reads as "Project Pulse" */
+.dashboard-header,
+.dashboard > header {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-lg);
+  color: var(--color-brand-text);
+  background: linear-gradient(135deg, var(--color-brand-dark) 0%, var(--color-brand) 100%);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Decorative "pulse" ring – purely visual */
+.dashboard-header::after,
+.dashboard > header::after {
+  content: "";
+  position: absolute;
+  right: -3rem;
+  top: -3rem;
+  width: 12rem;
+  height: 12rem;
+  border-radius: 50%;
+  border: 2rem solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.dashboard-header h1,
+.dashboard h1 {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.dashboard-header p,
+.dashboard-header .dashboard-summary {
+  margin-top: var(--space-2);
+  max-width: 60ch;
+  font-size: var(--font-size-md);
+  color: #e0e7ff; /* 10:1 on brand-dark, 6.9:1 on brand */
+}
+
+/* Optional aggregate summary (counts, etc.) */
+.dashboard-summary {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.dashboard-header .dashboard-summary {
+  font-weight: 500;
+}
+
+/* ---------- Card grid ---------- */
+.project-grid {
+  display: grid;
+  /* min(100%, …) guarantees a single column without overflow at ~375px */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+/* ---------- Project card ---------- */
+.project-card {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  padding-top: calc(var(--space-5) + 4px);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow-wrap: anywhere;
+  transition: box-shadow var(--transition), transform var(--transition),
+    border-color var(--transition);
+}
+
+/* Top accent strip; tinted by status where :has() is supported */
+.project-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-border-strong);
+}
+
+.project-card:has(.status--on-track)::before { background: var(--status-on-track-fg); }
+.project-card:has(.status--at-risk)::before  { background: #d97706; }
+.project-card:has(.status--blocked)::before  { background: var(--status-blocked-fg); }
+.project-card:has(.status--done)::before     { background: var(--status-done-fg); }
+
+.project-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.project-card:focus-within,
+.project-card:focus-visible {
+  border-color: var(--color-focus);
+  box-shadow: var(--shadow-md), 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+.project-card__title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-text);
+}
+
+/* Status + priority row */
+.project-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-card__summary {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.project-card__activity {
+  padding: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-brand);
+  border-radius: var(--radius-sm);
+}
+
+/* Owner sits at the bottom of the card as supporting info */
+.project-card__owner {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.project-card__owner strong,
+.project-card__owner b {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* ---------- Status badge ---------- */
+/* Base style doubles as the fallback for unknown status values */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--status-default-fg);
+  background: var(--status-default-bg);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  white-space: normal;
+}
+
+/* Small indicator dot; shape varies per status so color isn't the only cue */
+.status-badge::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status--on-track {
+  color: var(--status-on-track-fg);
+  background: var(--status-on-track-bg);
+}
+
+.status--at-risk {
+  color: var(--status-at-risk-fg);
+  background: var(--status-at-risk-bg);
+}
+.status--at-risk::before {
+  /* triangle */
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  width: 0.6rem;
+  height: 0.55rem;
+}
+
+.status--blocked {
+  color: var(--status-blocked-fg);
+  background: var(--status-blocked-bg);
+}
+.status--blocked::before {
+  /* square "stop" */
+  border-radius: 1px;
+}
+
+.status--done {
+  color: var(--status-done-fg);
+  background: var(--status-done-bg);
+}
+.status--done::before {
+  /* hollow ring */
+  background: transparent;
+  border: 2px solid currentColor;
+}
+
+/* ---------- Priority ---------- */
+/* Base style doubles as the fallback for unknown priority values */
+.priority {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.priority::before {
+  content: "•";
+  content: "•" / "";
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+.priority--high {
+  color: var(--priority-high-fg);
+  font-weight: 800;
+}
+.priority--high::before {
+  content: "▲";
+  content: "▲" / "";
+}
+
+.priority--medium {
+  color: var(--priority-medium-fg);
+}
+.priority--medium::before {
+  content: "◆";
+  content: "◆" / "";
+}
+
+.priority--low {
+  color: var(--priority-low-fg);
+  font-weight: 500;
+}
+.priority--low::before {
+  content: "▼";
+  content: "▼" / "";
+}
+
+/* ---------- Feedback messages ---------- */
+.message {
+  grid-column: 1 / -1; /* span full grid width if rendered inside .project-grid */
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-text-muted);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow-wrap: anywhere;
+}
+
+.message--error {
+  color: var(--status-blocked-fg);
+  background: var(--status-blocked-bg);
+  border-color: #fca5a5;
+  border-left-color: var(--status-blocked-fg);
+}
+.message--error::before {
+  content: "⚠ ";
+  content: "⚠ " / "";
+  font-weight: 700;
+}
+
+.message--empty {
+  color: var(--color-text-muted);
+  background: var(--color-surface-muted);
+  border-style: dashed;
+  border-left-style: solid;
+  border-left-color: var(--color-brand);
+  text-align: center;
+}
+
+/* ---------- Responsive tweaks ---------- */
+@media (min-width: 48rem) {
+  .dashboard {
+    padding: var(--space-6) var(--space-5) var(--space-7);
+    gap: var(--space-6);
+  }
+
+  .dashboard-header,
+  .dashboard > header {
+    padding: var(--space-7) var(--space-6);
+  }
+}
+
+@media (max-width: 30rem) {
+  .dashboard {
+    padding-inline: var(--space-3);
+  }
+
+  .dashboard-header,
+  .dashboard > header {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .project-card {
+    padding: var(--space-4);
+    padding-top: calc(var(--space-4) + 4px);
+  }
+}
+
+/* ---------- Accessibility preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .project-card:hover {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .status-badge,
+  .project-card,
+  .message {
+    border: 1px solid CanvasText;
+  }
+
+  .status-badge::before {
+    background: CanvasText;
+  }
+}

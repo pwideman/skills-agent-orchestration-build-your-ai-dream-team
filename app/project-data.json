@@ -1,0 +1,44 @@
+{
+  "projects": [
+    {
+      "name": "Checkout Redesign",
+      "owner": "Mona Lisa",
+      "status": "On track",
+      "recentActivity": "Merged new payment form and shipped it to 10% of users.",
+      "priority": "High",
+      "summary": "Simplify checkout to three steps and cut cart abandonment."
+    },
+    {
+      "name": "Mobile App Offline Mode",
+      "owner": "Hubot Chen",
+      "status": "At risk",
+      "recentActivity": "Sync conflict bugs found during QA; fix estimate is two more days.",
+      "priority": "High",
+      "summary": "Let field teams view and edit tasks without a network connection."
+    },
+    {
+      "name": "Docs Site Migration",
+      "owner": "Priya Natarajan",
+      "status": "Blocked",
+      "recentActivity": "Waiting on DNS access from the infrastructure team.",
+      "priority": "Medium",
+      "summary": "Move product docs to the new static site generator with search."
+    },
+    {
+      "name": "Accessibility Audit",
+      "owner": "Jordan Alvarez",
+      "status": "Done",
+      "recentActivity": "Final report published; all critical issues resolved.",
+      "priority": "Medium",
+      "summary": "Review core flows against WCAG 2.2 AA and fix critical issues."
+    },
+    {
+      "name": "Internal Metrics Dashboard",
+      "owner": "Sam Okafor",
+      "status": "On track",
+      "recentActivity": "Added weekly active user chart and CSV export.",
+      "priority": "Low",
+      "summary": "Give the team a single view of product health metrics."
+    }
+  ]
+}
